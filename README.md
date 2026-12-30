@@ -22,6 +22,20 @@ Instead of forcing an end-to-end black-box neural network to spend its capacity 
 
 ![The Zebra Bet: Mechanism & Benchmark vs. Reality](assets/hero_figure.png)
 
+## Data Efficiency & Zero-Shot Out-of-Distribution Robustness
+
+### Few-Shot Data Efficiency (Zero Augmentation on Few-Shot)
+
+With exact canonical geometry, persistent homology, and 2D SDF computed up front, `Zebra-v3` and `Zebra-v5` learn strong digit classifiers from just **10 examples per class** (`92.6%` / `90.9%` vs. `83.7%` for `Byerly HVC` and `79.1%` for `Efficient-CapsNet` — **`+13.5 pts` / `2.8×` fewer errors**).
+
+![Few-Shot Data Efficiency](assets/data_efficiency.png)
+
+### Zero-Shot Out-of-Distribution & 325 Wild Printed Fonts
+
+Trained **only on official handwritten MNIST**, `Zebra-v5` and `Zebra-v3` hold near-ceiling accuracy across extreme rotation, stroke-width shifts, scale/translation shifts, real postal zip codes (**USPS**: `97.9%` vs. `92.1%` — **`3.8×` fewer errors**), and **325 unseen wild printed fonts** (`99.6%` vs. `89.9%` for `Efficient-CapsNet` and `86.5%` for our controlled raw-pixel `Byerly-style HVC` — **`24×` fewer font errors**).
+
+![Zero-Shot Out-of-Distribution Robustness](assets/ood_robustness.png)
+
 ---
 
 ## Verified Benchmark Results (1-Core CPU, `B=1`)
@@ -66,7 +80,7 @@ OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run python scripts
 #    plus all Latin fonts installed on your OS (Zebra Cascade vs. Efficient-CapsNet):
 uv run python scripts/eval_ood.py
 
-# 3. Regenerate the clean white Pareto plot from your verified measurements:
+# 3. Regenerate all three clean white plots (Pareto, Data Efficiency, OOD Robustness):
 uv run python scripts/make_plots.py
 ```
 
