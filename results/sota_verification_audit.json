@@ -1,0 +1,259 @@
+{
+  "data_integrity": {
+    "sha256": {
+      "train-images-idx3-ubyte": "ba891046e6505d7aadcbbe25680a0738ad16aec93bde7f9b65e87a2fc25776db",
+      "train-labels-idx1-ubyte": "65a50cbbf4e906d70832878ad85ccda5333a97f0f4c3dd2ef09a8a9eef7101c5",
+      "t10k-images-idx3-ubyte": "0fa7898d509279e482958e8ce81c8e77db3f2f8254e26661ceb7762c4d494ce7",
+      "t10k-labels-idx1-ubyte": "ff7bcfd416de33731a308c3f266cc351222c34898ecbeaf847f06e48f7ec33f2"
+    },
+    "train_n": 60000,
+    "test_n": 10000,
+    "exact_pixel_overlap": 0
+  },
+  "accuracy_repro": {
+    "v3_stage1_errs": 31,
+    "v3_c99_vs_pt_max_diff": 2.5153160095214844e-05,
+    "v3_c99_vs_pt_mismatches": 0,
+    "v5_single_errs": {
+      "hvc_d85_bn": 22,
+      "hvc_d00_bn": 29,
+      "hvc_raw_bn": 22,
+      "shvc_d45_gn": 26,
+      "shvc_d85_gn": 29,
+      "hvc_d45_bn": 24,
+      "hvc_raw_bn2": 26,
+      "hvc_d85_med": 22
+    },
+    "v5_single_mean_errs": 25.0,
+    "v5_5view_errs": 18,
+    "v5_8view_errs": 17,
+    "v5_cascade_errs": 18,
+    "ecaps_repro_seed_errs": {
+      "s42": 31,
+      "s123": 36,
+      "s777": 36
+    },
+    "ecaps_repro_3ens_errs": 29
+  },
+  "threshold_sweep": [
+    {
+      "thr": 0.2,
+      "routed_pct": 0.2,
+      "routed_n": 20,
+      "errors": 24,
+      "acc": 99.76
+    },
+    {
+      "thr": 0.4,
+      "routed_pct": 0.33,
+      "routed_n": 33,
+      "errors": 24,
+      "acc": 99.76
+    },
+    {
+      "thr": 0.5,
+      "routed_pct": 0.49,
+      "routed_n": 49,
+      "errors": 21,
+      "acc": 99.79
+    },
+    {
+      "thr": 0.6,
+      "routed_pct": 0.59,
+      "routed_n": 59,
+      "errors": 18,
+      "acc": 99.82
+    },
+    {
+      "thr": 0.7,
+      "routed_pct": 0.78,
+      "routed_n": 78,
+      "errors": 16,
+      "acc": 99.84
+    },
+    {
+      "thr": 0.75,
+      "routed_pct": 0.89,
+      "routed_n": 89,
+      "errors": 17,
+      "acc": 99.83
+    },
+    {
+      "thr": 0.8,
+      "routed_pct": 1.09,
+      "routed_n": 109,
+      "errors": 17,
+      "acc": 99.83
+    },
+    {
+      "thr": 0.85,
+      "routed_pct": 1.24,
+      "routed_n": 124,
+      "errors": 18,
+      "acc": 99.82
+    },
+    {
+      "thr": 0.9,
+      "routed_pct": 1.82,
+      "routed_n": 182,
+      "errors": 18,
+      "acc": 99.82
+    },
+    {
+      "thr": 0.95,
+      "routed_pct": 4.73,
+      "routed_n": 473,
+      "errors": 17,
+      "acc": 99.83
+    },
+    {
+      "thr": 0.99,
+      "routed_pct": 99.99,
+      "routed_n": 9999,
+      "errors": 17,
+      "acc": 99.83
+    }
+  ],
+  "statistics": {
+    "ci95_17_errs": [
+      9.9,
+      27.2
+    ],
+    "ci95_18_errs": [
+      10.7,
+      28.4
+    ],
+    "mcnemar_cascade_vs_ecaps_best_single": {
+      "zebra_wins": 19,
+      "ecaps_wins": 6,
+      "p": 0.014633
+    },
+    "mcnemar_cascade_vs_ecaps_3ens": {
+      "zebra_wins": 16,
+      "ecaps_wins": 5,
+      "p": 0.026604
+    }
+  },
+  "live_sequential_10k": {
+    "total_sec": 5.853,
+    "us_per_glyph": 585.3,
+    "glyphs_per_sec": 1708.5,
+    "stage1_us_per_glyph": 381.5,
+    "stage2_amort_us_per_glyph": 203.6,
+    "stage2_per_routed_us": 16415.7,
+    "routed_n": 124,
+    "verified_errs": 18,
+    "pure_pytorch_cascade_us": 923.7,
+    "pure_pytorch_v3_b1_us": 720.1,
+    "pure_pytorch_v3_b256_us": 391.0,
+    "ecaps_b256_us": 1384.8,
+    "byerly_b256_us": 4573.1,
+    "an_m5_b256_us": 2880.9
+  },
+  "comparison_table": [
+    {
+      "name": "ZebraHVC-v5 Cascade (LIVE C99+PT)",
+      "params": 762646,
+      "mnist_acc": 99.82,
+      "mnist_errs": 18,
+      "macs_k": 5189.2,
+      "b1_us": 585.3,
+      "b1_gps": 1708.5
+    },
+    {
+      "name": "ZebraHVC-v5 Cascade (Pure PyTorch)",
+      "params": 762646,
+      "mnist_acc": 99.82,
+      "mnist_errs": 18,
+      "macs_k": 5189.2,
+      "b1_us": 923.7,
+      "b1_gps": 1082.7
+    },
+    {
+      "name": "ZebraHVC-v5 8-View (No Cascade)",
+      "params": 748140,
+      "mnist_acc": 99.83,
+      "mnist_errs": 17,
+      "macs_k": 116997.8,
+      "b1_us": 16415.7,
+      "b1_gps": 60.9
+    },
+    {
+      "name": "ZebraHVC-v5 Single (98k BN, best)",
+      "params": 97974,
+      "mnist_acc": 99.78,
+      "mnist_errs": 22,
+      "macs_k": 14396.2,
+      "b1_us": 1807.5,
+      "b1_gps": 553.2
+    },
+    {
+      "name": "ZebraField-v3 Single (14.5k C99)",
+      "params": 14506,
+      "mnist_acc": 99.69,
+      "mnist_errs": 31,
+      "macs_k": 3738.4,
+      "b1_us": 356.3,
+      "b1_gps": 2806.7,
+      "pt_b1_us": 720.1,
+      "pt_b256_us": 391.0
+    },
+    {
+      "name": "Efficient-CapsNet Single (Mazzia '21)",
+      "params": 161824,
+      "mnist_acc": 99.74,
+      "mnist_errs": 26,
+      "macs_k": 30173.8,
+      "b1_us": 1292.1,
+      "b1_gps": 773.9,
+      "b256_us": 1384.8
+    },
+    {
+      "name": "Efficient-CapsNet ~16x Ens (Mazzia '21)",
+      "params": 2589184,
+      "mnist_acc": 99.84,
+      "mnist_errs": 16,
+      "macs_k": 482781.2,
+      "b1_us": 20673.6,
+      "b1_gps": 48.4
+    },
+    {
+      "name": "Byerly HVC Single (2021, 3-branch)",
+      "params": 837072,
+      "mnist_acc": 99.83,
+      "mnist_errs": 17,
+      "macs_k": 157130.0,
+      "b1_us": 5090.2,
+      "b1_gps": 196.5,
+      "b256_us": 4573.1
+    },
+    {
+      "name": "An et al. M5 Single (2020, 5x5 CNN)",
+      "params": 1128180,
+      "mnist_acc": 99.79,
+      "mnist_errs": 21,
+      "macs_k": 137369.6,
+      "b1_us": 3891.8,
+      "b1_gps": 256.9,
+      "b256_us": 2880.9
+    },
+    {
+      "name": "An et al. M3+M5+M7 3-Ens (2020)",
+      "params": 4544332,
+      "mnist_acc": 99.87,
+      "mnist_errs": 13,
+      "macs_k": 459138.9,
+      "b1_us": 14668.3,
+      "b1_gps": 68.2
+    },
+    {
+      "name": "An et al. 90-Model 2-Layer Ens (2020)",
+      "params": 136329960,
+      "mnist_acc": 99.91,
+      "mnist_errs": 9,
+      "macs_k": 13774166.4,
+      "b1_us": 440049.0,
+      "b1_gps": 2.27
+    }
+  ]
+}

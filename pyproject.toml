@@ -1,0 +1,25 @@
+[project]
+name = "zebra-mnist"
+version = "1.0.0"
+description = "Exact 0-param geometry, persistent homology, and 2D SDF + a tiny cascaded capsule net: new speed-accuracy Pareto frontier on MNIST (99.82% in 585 us on 1 CPU core)."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Maxime Rivest" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "matplotlib>=3.8.0",
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+    "scipy>=1.11.0",
+    "torch>=2.2.0",
+    "torchvision>=0.17.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zebra_mnist"]
