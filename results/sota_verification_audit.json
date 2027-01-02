@@ -152,6 +152,24 @@
   },
   "comparison_table": [
     {
+      "name": "Zebra-v6 Cascade (Pure C99, 257 KB)",
+      "params": 413928,
+      "mnist_acc": 99.82,
+      "mnist_errs": 18,
+      "macs_k": 2093.1,
+      "b1_us": 164.1,
+      "b1_gps": 6093.0
+    },
+    {
+      "name": "Zebra-v6 Tier-1 (8.2 KB L1d C99)",
+      "params": 11162,
+      "mnist_acc": 99.66,
+      "mnist_errs": 34,
+      "macs_k": 1404.7,
+      "b1_us": 129.9,
+      "b1_gps": 7698.2
+    },
+    {
       "name": "ZebraHVC-v5 Cascade (LIVE C99+PT)",
       "params": 762646,
       "mnist_acc": 99.82,
@@ -255,5 +273,19 @@
       "b1_us": 440049.0,
       "b1_gps": 2.27
     }
-  ]
+  ],
+  "zebra_v6_live_10k": {
+    "x86_64_us_per_glyph": 164.1,
+    "x86_64_glyphs_per_sec": 6093.0,
+    "x86_64_tier1_us": 129.9,
+    "x86_64_tier1_acc": 99.66,
+    "aarch64_us_per_glyph": 114.7,
+    "aarch64_glyphs_per_sec": 8715.3,
+    "aarch64_tier1_us": 91.4,
+    "verified_errs": 18,
+    "routed_n": 185,
+    "tier1_ram_bytes": 8420,
+    "total_ram_bytes": 263582,
+    "blob_bytes": 274604
+  }
 }

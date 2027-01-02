@@ -8,6 +8,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import ctypes
 import hashlib
 import json
 import math
@@ -24,11 +25,12 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 torch.set_num_threads(1)
 
-from zebra_mnist import STAGE2_SPECS, ZebraCascade, ZebraFieldV3, ZebraHVC
+from zebra_mnist import STAGE2_SPECS, ZebraCascade, ZebraFieldV3, ZebraHVC, ZebraV6
 from zebra_mnist.data import DATA_ROOT, load_mnist
 from zebra_mnist.field_ops_v3 import extract_analytic_fields_c99
 from zebra_mnist.field_ops_v4 import extract_fields_v4_c99
 from zebra_mnist.models import An2020SimpleCNN, ByerlyHVC2021, EfficientCapsNet
+from zebra_mnist.v6_engine import Zv6Result
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,9 +138,50 @@ def main() -> None:
     v3_errs = int((v3_c99_logits.argmax(1) != test_y).sum().item())
     print(f"\n[Stage-1 C99 Parity] ZebraField-v3 (14,506p): {100 - v3_errs/100:.2f}% ({v3_errs} errs) | max_diff={v3_max_diff:.2e}, mismatches={v3_mismatches}", flush=True)
 
-    # 3. LIVE Sequential 10,000-Glyph Wall-Clock Run on 1 CPU Core (B=1)
-    print("\n[LIVE 10,000-Glyph Sequential Cascade Run on 1 CPU Core (B=1)]", flush=True)
+    # 3. LIVE Sequential 10,000-Glyph Wall-Clock Runs on 1 CPU Core (B=1)
     test_np = np.ascontiguousarray(test_x.numpy(), dtype=np.float32)
+    te_flat = test_np.reshape(10000, 784)
+
+    # 3a. Zebra-v6 Pure-C99 (Zero PyTorch at inference, 8.2 KB L1d Tier-1 / 257 KB total RAM)
+    v6_blob = WEIGHTS_DIR / "zebra_v6.zv6"
+    v6_live_us = v6_t1_us = 0.0
+    v6_errs = v6_t1_errs = 0
+    v6_routed = 0
+    if v6_blob.exists():
+        print("\n[LIVE 10,000-Glyph Sequential Zebra-v6 Pure-C99 Run on 1 CPU Core (B=1)]", flush=True)
+        v6 = ZebraV6.from_pretrained(v6_blob)
+        fp = ctypes.POINTER(ctypes.c_float)
+        res = Zv6Result()
+        for i in range(50):
+            v6.lib.zv6_predict_single(v6._handle, te_flat[i].ctypes.data_as(fp), ctypes.byref(res))
+        v6_preds = np.empty(10000, dtype=np.int32)
+        v6_tiers = np.empty(10000, dtype=np.int32)
+        t0 = time.perf_counter()
+        for i in range(10000):
+            v6.lib.zv6_predict_single(v6._handle, te_flat[i].ctypes.data_as(fp), ctypes.byref(res))
+            v6_preds[i] = res.digit
+            v6_tiers[i] = res.tier_used
+        v6_el = time.perf_counter() - t0
+        v6_errs = int((v6_preds != test_y.numpy()).sum())
+        v6_live_us = v6_el * 1e6 / 10000.0
+        v6_routed = int((v6_tiers > 1).sum())
+        v6_t3 = int((v6_tiers == 3).sum())
+        t1_lg = np.empty((10000, 10), dtype=np.float32)
+        t0 = time.perf_counter()
+        for i in range(10000):
+            v6.lib.zv6_eval_tier1_only(v6._handle, te_flat[i].ctypes.data_as(fp), t1_lg[i].ctypes.data_as(fp))
+        v6_t1_us = (time.perf_counter() - t0) * 1e6 / 10000.0
+        v6_t1_errs = int((t1_lg.argmax(1) != test_y.numpy()).sum())
+        print(f"  Weight RAM (TRUE): {v6.tier1_weight_bytes/1024:.2f} KB Tier-1 L1d | {v6.total_weight_bytes/1024:.1f} KB total (0 B FP32 unpack)", flush=True)
+        print(f"  Wall-clock total : {v6_el:.3f} sec for ALL 10,000 raw MNIST test digits ({v6.backend})", flush=True)
+        print(f"  Measured latency : {v6_live_us:.1f} us/glyph  ({1e6/v6_live_us:,.1f} glyphs/sec on 1 CPU core)", flush=True)
+        print(f"  Tier-1 alone     : {v6_t1_us:.1f} us/glyph  ({100 - v6_t1_errs/100:.2f}% / {v6_t1_errs} errs)", flush=True)
+        print(f"  Routed (T2 / T3) : {v6_routed} / 10,000 ({v6_routed/100:.2f}% total; T3={v6_t3})", flush=True)
+        print(f"  VERIFIED MNIST   : {100 - v6_errs/100:.2f}% ({v6_errs} errors / 10,000)", flush=True)
+        v6.close()
+
+    # 3b. Zebra-v5 Cascade (C99 Stage-1 + PyTorch Stage-2)
+    print("\n[LIVE 10,000-Glyph Sequential Zebra-v5 Cascade Run on 1 CPU Core (B=1)]", flush=True)
     for i in range(20):
         _ = cascade.predict_single(test_np[i])
 
@@ -188,14 +231,20 @@ def main() -> None:
         lat_byerly = bench_1core(lambda: m_byerly(x1), n_warmup=10, n_reps=50)
         lat_m5 = bench_1core(lambda: m_m5(x1), n_warmup=10, n_reps=50)
 
-    table = [
+    table = []
+    if v6_blob.exists():
+        table.extend([
+            ("Zebra-v6 Cascade (Pure C99, 257 KB)", 413928, 100 - v6_errs/100, 2.093, v6_live_us),
+            ("Zebra-v6 Tier-1 (8.2 KB L1d C99)", 11162, 100 - v6_t1_errs/100, 1.405, v6_t1_us),
+        ])
+    table.extend([
         ("ZebraHVC-v5 Cascade (LIVE C99+PT)", count_params(cascade.stage1) + sum(count_params(m) for m in cascade.stage2_models.values()), 100 - live_errs/100, macs_casc / 1e6, live_us),
         ("ZebraField-v3 Single (14.5k C99)", count_params(cascade.stage1), 100 - v3_errs/100, macs_v3 / 1e6, lat_v3_c99),
         ("Efficient-CapsNet Single (Mazzia '21)", count_params(m_ec), 99.74, macs_ec / 1e6, lat_ec),
         ("An et al. M5 Single (2020, 5x5 CNN)", count_params(m_m5), 99.79, macs_m5 / 1e6, lat_m5),
         ("Byerly HVC Single (2021, 3-branch)", count_params(m_byerly), 99.83, macs_byerly / 1e6, lat_byerly),
         ("Efficient-CapsNet ~16x Ens (Mazzia '21)", count_params(m_ec) * 16, 99.84, macs_ec * 16 / 1e6, lat_ec * 16),
-    ]
+    ])
     print(f"\n  {'Model':40s} | {'Params':>10s} | {'MNIST':>7s} | {'MACs':>8s} | {'1-Core B=1':>11s} | {'Glyphs/s':>9s}")
     print("  " + "-" * 98)
     for name, p, acc, mac_m, us in table:
